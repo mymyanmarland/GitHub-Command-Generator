@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Command Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Padauk', sans-serif; }
+        /* Custom scrollbar for code blocks */
+        pre::-webkit-scrollbar { height: 8px; }
+        pre::-webkit-scrollbar-track { background: #1f2937; }
+        pre::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto space-y-6">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-slate-800 mb-2">🚀 GitHub Command Generator</h1>
+            <p class="text-slate-600">Repo ဆီသို့ Code များလွယ်ကူစွာ Push လုပ်ရန် Command များကို အလိုအလျောက် ထုတ်ပေးသော Tool</p>
+        </header>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Repository URL</label>
+                        <input type="text" id="repoUrl" placeholder="https://github.com/username/repo.git" 
+                            class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Commit Message</label>
+                        <input type="text" id="commitMsg" placeholder="Initial commit" value="Initial commit"
+                            class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Branch Name</label>
+                        <input type="text" id="branchName" placeholder="main" value="main"
+                            class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                    </div>
+                    
+                    <div class="pt-2">
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">အခြေအနေ ရွေးချယ်ရန်</label>
+                        <div class="flex space-x-4">
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="radio" name="repoType" value="new" checked class="text-blue-600 focus:ring-blue-500">
+                                <span class="text-slate-700">Repo အသစ် (New)</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="radio" name="repoType" value="existing" class="text-blue-600 focus:ring-blue-500">
+                                <span class="text-slate-700">ရှိပြီးသားကို Update လုပ်မည်</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative bg-slate-900 rounded-lg p-4 flex flex-col">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Generated Commands</span>
+                        <button onclick="copyCommands()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded transition">
+                            Copy
+                        </button>
+                    </div>
+                    <pre id="outputCode" class="text-green-400 text-sm font-mono overflow-x-auto whitespace-pre flex-grow"></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mt-8">
+            <h2 class="text-xl font-bold text-slate-800 mb-4 border-b pb-2">📚 အခြား အသုံးဝင်သော Git Command များ</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                    <code class="text-sm font-mono text-pink-600 font-bold bg-pink-50 px-2 py-1 rounded">git status</code>
+                    <p class="text-slate-600 text-sm mt-2">လက်ရှိ မိမိပြင်ဆင်ထားသော ဖိုင်များ (modified files) နှင့် staging area ၏ အခြေအနေကို စစ်ဆေးရန်။</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                    <code class="text-sm font-mono text-pink-600 font-bold bg-pink-50 px-2 py-1 rounded">git pull origin [branch]</code>
+                    <p class="text-slate-600 text-sm mt-2">GitHub ပေါ်ရှိ နောက်ဆုံး update များကို မိမိစက်ထဲသို့ ဆွဲချ (download & merge) လုပ်ရန်။</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                    <code class="text-sm font-mono text-pink-600 font-bold bg-pink-50 px-2 py-1 rounded">git clone [url]</code>
+                    <p class="text-slate-600 text-sm mt-2">GitHub ပေါ်ရှိ Repository တစ်ခုလုံးကို မိမိစက်ထဲသို့ အသစ်စတင် Copy ကူးယူရန်။</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                    <code class="text-sm font-mono text-pink-600 font-bold bg-pink-50 px-2 py-1 rounded">git log</code>
+                    <p class="text-slate-600 text-sm mt-2">ယခင်က ပြုလုပ်ခဲ့သော Commit မှတ်တမ်းများ (History) ကို အသေးစိတ် ကြည့်ရှုရန်။</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                    <code class="text-sm font-mono text-pink-600 font-bold bg-pink-50 px-2 py-1 rounded">git branch</code>
+                    <p class="text-slate-600 text-sm mt-2">လက်ရှိ ရှိနေသော Branch များကို ကြည့်ရန်နှင့် မိမိရောက်နေသော Branch ကို စစ်ဆေးရန်။</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                    <code class="text-sm font-mono text-pink-600 font-bold bg-pink-50 px-2 py-1 rounded">git checkout -b [name]</code>
+                    <p class="text-slate-600 text-sm mt-2">Branch အသစ်တစ်ခု တည်ဆောက်ပြီး ထို Branch ထဲသို့ ချက်ချင်း ပြောင်းဝင်ရန်။</p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const repoUrlInput = document.getElementById('repoUrl');
+        const commitMsgInput = document.getElementById('commitMsg');
+        const branchNameInput = document.getElementById('branchName');
+        const radioButtons = document.querySelectorAll('input[name="repoType"]');
+        const outputCode = document.getElementById('outputCode');
+
+        // Function to generate Git commands
+        function generateCommands() {
+            const url = repoUrlInput.value.trim() || '<repository-url>';
+            const msg = commitMsgInput.value.trim() || 'Initial commit';
+            const branch = branchNameInput.value.trim() || 'main';
+            let isNew = document.querySelector('input[name="repoType"]:checked').value === 'new';
+
+            let commands = '';
+
+            if (isNew) {
+                commands = `git init\ngit add .\ngit commit -m "${msg}"\ngit branch -M ${branch}\ngit remote add origin ${url}\ngit push -u origin ${branch}`;
+            } else {
+                commands = `git add .\ngit commit -m "${msg}"\ngit push origin ${branch}`;
+            }
+
+            outputCode.textContent = commands;
+        }
+
+        // Add Event Listeners for real-time updates
+        repoUrlInput.addEventListener('input', generateCommands);
+        commitMsgInput.addEventListener('input', generateCommands);
+        branchNameInput.addEventListener('input', generateCommands);
+        radioButtons.forEach(radio => radio.addEventListener('change', generateCommands));
+
+        // Initial generation
+        generateCommands();
+
+        // Copy to clipboard function
+        function copyCommands() {
+            const textToCopy = outputCode.textContent;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const btn = document.querySelector('button');
+                const originalText = btn.innerText;
+                btn.innerText = 'Copied!';
+                btn.classList.replace('bg-blue-600', 'bg-green-600');
+                
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.classList.replace('bg-green-600', 'bg-blue-600');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                alert('Copy လုပ်ရာတွင် အခက်အခဲရှိနေပါသည်။');
+            });
+        }
+    </script>
+</body>
+</html>
